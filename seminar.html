@@ -1,0 +1,98 @@
+<!-- =====================================================
+     1. CSS: page layout + the sliding animation
+     ===================================================== -->
+<style>
+    /* Remove the default gap around the page */
+    body {
+        margin: 0;
+    }
+
+    /* A screen-wide "window" that hides whatever sticks out of it */
+    #box {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    /* The canvas slides sideways forever using the "slide" keyframes */
+    #canvas {
+        display: block;
+        animation-name: slide;
+        animation-duration: 2s;              /* time for one wave to pass */
+        animation-iteration-count: infinite; /* repeat forever */
+        animation-timing-function: linear;   /* constant speed */
+    }
+
+    /* Start shifted left by one wave, end back at 0.
+       --wave is set by the JavaScript below. */
+    @keyframes slide {
+        from {transform: translateX(calc(-1 * var(--wave)));}
+        to   {transform: translateX(0px);}
+    }
+</style>
+
+
+<!-- =====================================================
+     2. HTML: a window with the canvas inside it
+     ===================================================== -->
+<div id="box">
+    <canvas id="canvas"></canvas>
+</div>
+
+
+<!-- =====================================================
+     3. JavaScript: draw the wave and widen its steps
+     ===================================================== -->
+<script>
+    // ---------- Settings you can change ----------
+    var duration   = 890000;  // how long the step change takes (milliseconds)
+    var finalSteps = 40;     // number of steps across the screen at the end
+    var waves      = 5;      // number of waves across the screen
+
+
+    // ---------- Set up the canvas ----------
+    var canvas = document.getElementById("canvas");
+    var ctx = canvas.getContext("2d");
+
+    var W = window.innerWidth;                  // screen width
+    var H = Math.floor(window.innerHeight / 2); // half the screen height
+    var wave = W / waves;                       // length of one wave in pixels
+
+    canvas.width = W + wave;   // one extra wave so the slide can loop
+    canvas.height = H;
+
+    // Tell the CSS how far to slide (one wave)
+    canvas.style.setProperty("--wave", wave + "px");
+
+
+    // ---------- Draw one frame ----------
+    function draw(time) {
+        // Progress: 0 at the start, 1 when the time is up
+        var p = Math.min(time / duration, 1);
+
+        // Step width: 1 pixel (smooth) at the start, W / finalSteps at the end
+        var step = 1 + (W / finalSteps - 1) * p;
+
+        // Erase the last frame
+        ctx.clearRect(0, 0, canvas.width, H);
+
+        // Draw the stepped sine wave, one pixel at a time
+        ctx.beginPath();
+        ctx.lineWidth = 4;
+		ctx.strokeStyle = "rgb(150, 130, 130)";   // the wave's color
+        for (var x = 0; x < canvas.width; x++) {
+            var snappedX = Math.floor(x / step) * step;   // start of this step
+            var y = H / 2 + 0.4 * H * Math.sin(snappedX * 2 * Math.PI / wave);
+            ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Keep going until the time is up
+        if (p < 1) {
+            requestAnimationFrame(draw);
+        }
+    }
+
+
+    // ---------- Start ----------
+    requestAnimationFrame(draw);
+</script>
