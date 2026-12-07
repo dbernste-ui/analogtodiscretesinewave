@@ -5,6 +5,7 @@
     /* Remove the default gap around the page */
     body {
         margin: 0;
+        position: relative;   /* so the links section can be placed by distance from the top */
     }
 
     /* A screen-wide "window" that hides whatever sticks out of it */
@@ -28,6 +29,26 @@
         from {transform: translateX(calc(-1 * var(--wave)));}
         to   {transform: translateX(0px);}
     }
+
+    /* The links sit two screen-heights down the page.
+       The section is one screen tall, so the page scrolls exactly
+       twice the screen height, and the links land at the top of the view. */
+    #links {
+        position: absolute;
+        top: 200vh;           /* two screen-heights from the top */
+        left: 0;
+        width: 100%;
+        height: 100vh;        /* one screen tall */
+        box-sizing: border-box;
+        padding: 48px;
+        font-family: Arial, sans-serif;
+        font-size: 20px;
+    }
+    #links a {
+        display: block;
+        margin-bottom: 16px;
+        color: rgb(150, 130, 130);   /* same color as the wave */
+    }
 </style>
 
 
@@ -36,6 +57,12 @@
      ===================================================== -->
 <div id="box">
     <canvas id="canvas"></canvas>
+</div>
+
+<!-- The links, two screen-heights down -->
+<div id="links">
+    <a href="https://docs.google.com/document/d/18mS2EPpryFyvlIqfj4SbzDXrcd5HKAgp3SmhSGXMmtA/edit?usp=sharing" target="_blank" rel="noopener">essay</a>
+    <a href="https://docs.google.com/presentation/d/1M2fTMnRsk2wYr8DaTzGwY7f5zfMHJXwEUCa726KYkU8/edit?usp=sharing" target="_blank" rel="noopener">slides</a>
 </div>
 
 
